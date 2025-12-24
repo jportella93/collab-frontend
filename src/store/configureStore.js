@@ -1,6 +1,5 @@
 import { createStore, applyMiddleware, compose } from 'redux';
 import { reducers } from './reducers/reducers';
-import logger from 'redux-logger';
 import apiService from './middlewares/apiService';
 import { BASE_URL } from '../config/api.config';
 import { loadState, saveState } from './localStorageHelper';

@@ -4,7 +4,6 @@ import './index.css';
 import 'antd/dist/antd.css';
 
 import App from './App';
-import registerServiceWorker from './registerServiceWorker';
 import { Provider } from 'react-redux';
 import { BrowserRouter } from 'react-router-dom';
 // import { reducers } from "./reducers/reducers";
@@ -21,4 +20,3 @@ ReactDOM.render(
 
   document.getElementById('root')
 );
-registerServiceWorker();

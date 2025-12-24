@@ -3,6 +3,7 @@ import arrowup from '../../assets/arrowup.png'
 import arrowdown from '../../assets/arrowdown.png'
 import line from '../../assets/substract.png'
 import './btcticker.css'
+import { rateBTCtoEUR, changeBTCtoEUR24h } from '../../lib/btcPriceFetchAPI';
 
 class BTCTicker extends Component {
   constructor(props) {
@@ -15,17 +16,24 @@ class BTCTicker extends Component {
 
 
   componentDidMount() {
-    let price = 0
-    let movement = 0
-    this.state.rate = setInterval( async () => {
-      price = await fetch('https://api.coinmarketcap.com/v2/ticker/1/?convert=EUR')
-      price = await price.json()
-      movement = price.data.quotes["EUR"].percent_change_1h
-      this.setState({movement})
-      price = price.data.quotes["EUR"].price.toFixed(2)
-      this.setState({rate: price})
-    }, 1000)
+    const poll = async () => {
+      try {
+        const [price, change] = await Promise.all([rateBTCtoEUR(), changeBTCtoEUR24h()]);
+        if (typeof change === 'number') this.setState({ movement: Number(change.toFixed(2)) });
+        if (typeof price === 'number') this.setState({ rate: price.toFixed(2) });
+      } catch (e) {
+        // Keep last known value if the public endpoint rate-limits or fails
+      }
+    };
 
+    poll();
+    // Coingecko rate limits: keep polling gentle.
+    this.intervalId = window.setInterval(poll, 60000);
+
+  }
+
+  componentWillUnmount() {
+    if (this.intervalId) window.clearInterval(this.intervalId);
   }
 
   render() {

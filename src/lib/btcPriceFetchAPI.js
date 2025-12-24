@@ -1,10 +1,16 @@
-const coinmarketAPI = 'https://api.coinmarketcap.com/v2/ticker/1/?convert=EUR'
-
-
+// Public, no-auth price endpoint.
+// Coingecko has rate limits; avoid polling too aggressively.
+const COINGECKO_SIMPLE_PRICE_API =
+  'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur&include_24hr_change=true';
 
 export const rateBTCtoEUR = () => {
-  return fetch('https://api.coinmarketcap.com/v2/ticker/1/?convert=EUR')
-  .then(res => res.json())
-  .then(res => res = res.data.quotes["EUR"].price)
-  // .then(res => res = Math.ceil(Math.pow(10, 8)/res, 1)) // return exchange rate in Satoshis
-}
+  return fetch(COINGECKO_SIMPLE_PRICE_API)
+    .then(res => res.json())
+    .then(res => res && res.bitcoin ? res.bitcoin.eur : null);
+};
+
+export const changeBTCtoEUR24h = () => {
+  return fetch(COINGECKO_SIMPLE_PRICE_API)
+    .then(res => res.json())
+    .then(res => res && res.bitcoin ? res.bitcoin.eur_24h_change : null);
+};
