@@ -13,6 +13,7 @@ import UserVotePage from '../../containers/UserVotePage';
 import Graph from '../../components/Graph/graph.js';
 import TransactionList from '../../components/TransactionList';
 import OperationHistory from '../../components/OperationHistory';
+import { rateBTCtoEUR } from '../../lib/btcPriceFetchAPI';
 
 
 
@@ -32,12 +33,14 @@ class SelectedWallet extends Component {
 
   //FUNCTIONALITIES
   fetchBTC = () => {
-    fetch('https://api.coinmarketcap.com/v2/ticker/1/?convert=EUR')
-      .then(price =>price.json())
-      .then(price => price = price.data.quotes['EUR'].price.toFixed(2))
-      .then(price => this.setState({
-        price:price
-      }));
+    rateBTCtoEUR()
+      .then((price) => {
+        if (typeof price !== 'number') return;
+        this.setState({ price: price.toFixed(2) });
+      })
+      .catch(() => {
+        // ignore transient failures / rate limits
+      });
   }
 
   calcProportionInbOutbTransactions = () => {

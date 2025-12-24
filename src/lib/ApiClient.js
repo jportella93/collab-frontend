@@ -1,4 +1,4 @@
-const URL = 'http://192.168.1.241:3030';
+const URL = (process.env.REACT_APP_API_BASE_URL || '').replace(/\/$/, '');
 
 let token = localStorage.getItem('token');
 
@@ -12,13 +12,24 @@ const apiFetch = (path, originalOptions = {}, ...rest) => {
     }
   };
   return fetch(url, options, ...rest)
-    .then(res => {
-      token = res.headers.get('x-token');
-      // token = res.response
-      localStorage.setItem('token', token);
-      return res;
-    })
-    .then(res => res.json());
+    .then(async (res) => {
+      const nextToken = res.headers && res.headers.get && res.headers.get('x-token');
+      if (nextToken) {
+        token = nextToken;
+        localStorage.setItem('token', token);
+      }
+
+      const contentType = (res.headers && res.headers.get && res.headers.get('content-type')) || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson ? await res.json().catch(() => null) : await res.text().catch(() => '');
+      if (!res.ok) {
+        const err = new Error(`Request failed: ${res.status} ${res.statusText}`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
+      return data;
+    });
 };
 
 const createUser = (data) => {

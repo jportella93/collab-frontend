@@ -35,6 +35,21 @@ $ npm run start
 
 Start backend development server following instructions of https://github.com/rogerknl/collab-backend
 
+## Deployment (Cloudflare Pages)
+
+This repository is **client-side React** and can be deployed as a static site on Cloudflare Pages.
+
+- **Build command**: `npm run build`
+- **Build output directory**: `build`
+- **Node version**: `>= 18`
+
+### Required environment variables
+
+- **`REACT_APP_API_BASE_URL`**: Base URL of the backend API (no trailing slash).
+  - Example: `https://your-backend.onrender.com`
+
+If you deploy the frontend without a backend, the UI will load but any API-driven features (login, wallets, operations) will fail gracefully.
+
 ## FAQ
 
 
